@@ -58,11 +58,15 @@ impl_noop!(
     f32,
     f64,
     String,
-    &'static str,
-    Cow<'static, str>,
     crate::html::events::InputValue,
     crate::html::events::InputChecked,
 );
+
+// For any lifetime, not just `'static`: checking whether the future of a container's `validate`
+// (e.g. `Option<Cow<'static, str>>`) is `Send` requires an impl for every lifetime (otherwise
+// "implementation of `Exposed` is not general enough").
+impl Exposed for &str {}
+impl Exposed for Cow<'_, str> {}
 
 #[cfg(feature = "time")]
 impl_noop!(
