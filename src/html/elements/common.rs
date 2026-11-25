@@ -3,7 +3,7 @@ use std::fmt;
 
 use cabin_macros::Attribute;
 
-use crate::event::Event;
+use crate::event::IntoEvent;
 use crate::html::attributes::{Attributes, WithAttribute};
 use crate::html::events::CustomEvent;
 
@@ -36,31 +36,19 @@ pub trait Common: WithAttribute {
         self.with_attribute(class)
     }
 
-    fn on_click<E>(self, event: E) -> Self::Output<OnClick<E>>
-    where
-        E: serde::Serialize + Event + Send + 'static,
-    {
+    fn on_click(self, event: impl IntoEvent) -> Self::Output<OnClick> {
         self.with_attribute(OnClick(CustomEvent::new("click", event)))
     }
 
-    fn on_mouse_up<E>(self, event: E) -> Self::Output<OnMouseUp<E>>
-    where
-        E: serde::Serialize + Event + Send + 'static,
-    {
+    fn on_mouse_up(self, event: impl IntoEvent) -> Self::Output<OnMouseUp> {
         self.with_attribute(OnMouseUp(CustomEvent::new("mouseup", event)))
     }
 
-    fn on_transition_end<E>(self, event: E) -> Self::Output<OnTransitionEnd<E>>
-    where
-        E: serde::Serialize + Event + Send + 'static,
-    {
+    fn on_transition_end(self, event: impl IntoEvent) -> Self::Output<OnTransitionEnd> {
         self.with_attribute(OnTransitionEnd(CustomEvent::new("transitionend", event)))
     }
 
-    fn on_animation_end<E>(self, event: E) -> Self::Output<OnAnimationEnd<E>>
-    where
-        E: serde::Serialize + Event + Send + 'static,
-    {
+    fn on_animation_end(self, event: impl IntoEvent) -> Self::Output<OnAnimationEnd> {
         self.with_attribute(OnAnimationEnd(CustomEvent::new("animationend", event)))
     }
 }
@@ -82,33 +70,33 @@ impl Attributes for Class {
     }
 }
 
-pub struct OnClick<E>(CustomEvent<E>);
+pub struct OnClick(CustomEvent);
 
-impl<E: serde::Serialize + Event + Send + 'static> Attributes for OnClick<E> {
+impl Attributes for OnClick {
     fn render(self, r: &mut crate::render::ElementRenderer) -> Result<(), crate::Error> {
         self.0.render(r)
     }
 }
 
-pub struct OnMouseUp<E>(CustomEvent<E>);
+pub struct OnMouseUp(CustomEvent);
 
-impl<E: serde::Serialize + Event + Send + 'static> Attributes for OnMouseUp<E> {
+impl Attributes for OnMouseUp {
     fn render(self, r: &mut crate::render::ElementRenderer) -> Result<(), crate::Error> {
         self.0.render(r)
     }
 }
 
-pub struct OnTransitionEnd<E>(CustomEvent<E>);
+pub struct OnTransitionEnd(CustomEvent);
 
-impl<E: serde::Serialize + Event + Send + 'static> Attributes for OnTransitionEnd<E> {
+impl Attributes for OnTransitionEnd {
     fn render(self, r: &mut crate::render::ElementRenderer) -> Result<(), crate::Error> {
         self.0.render(r)
     }
 }
 
-pub struct OnAnimationEnd<E>(CustomEvent<E>);
+pub struct OnAnimationEnd(CustomEvent);
 
-impl<E: serde::Serialize + Event + Send + 'static> Attributes for OnAnimationEnd<E> {
+impl Attributes for OnAnimationEnd {
     fn render(self, r: &mut crate::render::ElementRenderer) -> Result<(), crate::Error> {
         self.0.render(r)
     }

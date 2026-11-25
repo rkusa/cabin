@@ -5,7 +5,7 @@ use super::common::Common;
 use super::global::Global;
 use super::input::{AutoComplete, Multiple, OnChange, Required, Size};
 use crate::View;
-use crate::event::Event;
+use crate::event::IntoEvent;
 use crate::html::attributes::{Attributes, WithAttribute};
 use crate::html::events::CustomEvent;
 use crate::html::{Aria, Html};
@@ -77,10 +77,7 @@ pub trait Select: WithAttribute {
         self.with_attribute(Size(size))
     }
 
-    fn on_change<E>(self, event: E) -> Self::Output<OnChange<E>>
-    where
-        E: ::serde::Serialize + Event + Send + 'static,
-    {
+    fn on_change(self, event: impl IntoEvent) -> Self::Output<OnChange> {
         self.with_attribute(OnChange(CustomEvent::new("change", event)))
     }
 }

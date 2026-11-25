@@ -6,7 +6,6 @@ use http::{HeaderMap, HeaderValue};
 
 use crate::View;
 use crate::error::InternalError;
-use crate::event::Event;
 use crate::hash::FxHasher;
 use crate::html::events::CustomEvent;
 use crate::scope::Scope;
@@ -203,19 +202,22 @@ impl ElementRenderer {
         write!(&mut self.renderer, r#" {name}"#).unwrap();
     }
 
-    pub fn event_attributes<E: serde::Serialize + Event>(
-        &mut self,
-        event: CustomEvent<E>,
-    ) -> Result<(), crate::Error> {
+    pub fn event_attributes(&mut self, event: CustomEvent) -> Result<(), crate::Error> {
+        let name = event.name;
+        let event = event.event.map_err(|err| InternalError::Serialize {
+            what: format!("{name} event").into(),
+            err,
+        })?;
+
         // event id
         {
             let pos_name = self.renderer.out.len();
-            write!(&mut self.renderer, " cabin-{}", event.name).unwrap();
+            write!(&mut self.renderer, " cabin-{name}").unwrap();
             self.renderer.out[(pos_name + 1)..].hash(&mut self.renderer.hasher);
             write!(&mut self.renderer, r#"=""#).unwrap();
 
             let pos_value = self.renderer.out.len();
-            write!(&mut self.renderer, "{}", E::ID).unwrap();
+            write!(&mut self.renderer, "{}", event.id()).unwrap();
             self.renderer.out[pos_value..].hash(&mut self.renderer.hasher);
             write!(&mut self.renderer, r#"""#).unwrap();
         }
@@ -223,16 +225,14 @@ impl ElementRenderer {
         // event payload
         {
             let pos_name = self.renderer.out.len();
-            write!(&mut self.renderer, " cabin-{}-payload", event.name).unwrap();
+            write!(&mut self.renderer, " cabin-{name}-payload").unwrap();
             self.renderer.out[(pos_name + 1)..].hash(&mut self.renderer.hasher);
             write!(&mut self.renderer, r#"=""#).unwrap();
 
             let pos_value = self.renderer.out.len();
-            serde_json::to_writer(Escape::attribute_value(&mut self.renderer), &event.event)
-                .map_err(|err| InternalError::Serialize {
-                    what: format!("{} event", event.name).into(),
-                    err,
-                })?;
+            Escape::attribute_value(&mut self.renderer)
+                .write_str(event.payload())
+                .unwrap();
             self.renderer.out[pos_value..].hash(&mut self.renderer.hasher);
             write!(&mut self.renderer, r#"""#).unwrap();
         }

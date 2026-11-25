@@ -9,7 +9,7 @@ use super::global::Global;
 use super::input::{
     AutoComplete, Dirname, MaxLength, MinLength, OnChange, OnInput, Placeholder, ReadOnly, Required,
 };
-use crate::event::Event;
+use crate::event::IntoEvent;
 use crate::html::attributes::{Attributes, WithAttribute};
 use crate::html::events::CustomEvent;
 use crate::html::{Aria, Html};
@@ -117,17 +117,11 @@ pub trait Textarea: WithAttribute {
         self.with_attribute(Wrap::Hard)
     }
 
-    fn on_input<E>(self, event: E) -> Self::Output<OnInput<E>>
-    where
-        E: ::serde::Serialize + Event + Send + 'static,
-    {
+    fn on_input(self, event: impl IntoEvent) -> Self::Output<OnInput> {
         self.with_attribute(OnInput(CustomEvent::new("input", event)))
     }
 
-    fn on_change<E>(self, event: E) -> Self::Output<OnChange<E>>
-    where
-        E: ::serde::Serialize + Event + Send + 'static,
-    {
+    fn on_change(self, event: impl IntoEvent) -> Self::Output<OnChange> {
         self.with_attribute(OnChange(CustomEvent::new("change", event)))
     }
 }

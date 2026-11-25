@@ -5,7 +5,7 @@ use std::ops::Deref;
 use serde::{Deserialize, Serialize};
 
 use super::attributes::Attributes;
-use crate::event::Event;
+use crate::event::{AnyEvent, IntoEvent};
 
 #[derive(Debug, Hash)]
 pub struct InputValue(Cow<'static, str>);
@@ -109,21 +109,23 @@ impl fmt::Display for InputChecked {
     }
 }
 
-pub struct CustomEvent<E> {
+/// An event attribute (e.g. `cabin-click`). The event is erased right away (see [`AnyEvent`]), a
+/// serialization error is reported when it's rendered.
+pub struct CustomEvent {
     pub(crate) name: Cow<'static, str>,
-    pub(crate) event: E,
+    pub(crate) event: Result<AnyEvent, serde_json::Error>,
 }
 
-impl<E: serde::Serialize + Event> CustomEvent<E> {
-    pub fn new(name: impl Into<Cow<'static, str>>, event: E) -> Self {
+impl CustomEvent {
+    pub fn new(name: impl Into<Cow<'static, str>>, event: impl IntoEvent) -> Self {
         Self {
             name: name.into(),
-            event,
+            event: event.into_any_event(),
         }
     }
 }
 
-impl<E: serde::Serialize + Event + Send + 'static> Attributes for CustomEvent<E> {
+impl Attributes for CustomEvent {
     fn render(self, r: &mut crate::render::ElementRenderer) -> Result<(), crate::Error> {
         r.event_attributes(self)
     }

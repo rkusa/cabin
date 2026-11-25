@@ -9,7 +9,7 @@ use super::common::Common;
 use super::global::Global;
 use super::input::AutoComplete;
 use crate::View;
-use crate::event::Event;
+use crate::event::{Event, IntoEvent};
 use crate::html::attributes::{Attributes, WithAttribute};
 use crate::html::events::CustomEvent;
 use crate::html::list::SpaceSeparated;
@@ -143,10 +143,7 @@ pub trait Form: WithAttribute {
 
     /// Intercept form submissions, and submit the provided `event`, which can then be handled via
     /// [crate::scope::take_event] or [crate::scope::event].
-    fn on_submit_with<E>(self, event: E) -> Self::Output<OnSubmitWith<E>>
-    where
-        E: serde::Serialize + Event + Send + 'static,
-    {
+    fn on_submit_with(self, event: impl IntoEvent) -> Self::Output<OnSubmitWith> {
         self.with_attribute(OnSubmitWith(CustomEvent::new("submit", event)))
     }
 }
@@ -290,9 +287,9 @@ impl fmt::Display for Rel {
 #[attribute(name = "cabin-submit")]
 pub struct OnSubmit(pub &'static str);
 
-pub struct OnSubmitWith<E>(CustomEvent<E>);
+pub struct OnSubmitWith(CustomEvent);
 
-impl<E: serde::Serialize + Event + Send + 'static> Attributes for OnSubmitWith<E> {
+impl Attributes for OnSubmitWith {
     fn render(self, r: &mut crate::render::ElementRenderer) -> Result<(), crate::Error> {
         self.0.render(r)
     }
