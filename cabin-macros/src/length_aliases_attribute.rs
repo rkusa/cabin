@@ -545,7 +545,7 @@ pub fn length_aliases_attribute(mut item: ItemTrait) -> syn::Result<TokenStream>
                     #[doc = #doc]
                     #constness #asyncness #unsafety #abi
                     fn #alias_ident #generics (#self_input, #input_pat: u16) #variadic #output {
-                        self.#ident(Length::Dvw(#input_pat))
+                        self.#ident(Length::Dvh(#input_pat))
                     }
                 }
             });
