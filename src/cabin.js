@@ -62,6 +62,9 @@
    * @param {Map<HTMLElement, bool> | undefined} readOnlyBefore
    */
   async function update(eventId, payload, target, abortController, disabledBefore, readOnlyBefore) {
+    // Captured before `eventId` is reassigned below
+    const retryEventId = eventId;
+    const retry = () => update(retryEventId, payload, target);
     const isRefresh = eventId == REFRESH_SYMBOL;
     if (isRefresh) {
       eventId = "";
@@ -222,6 +225,18 @@
       }
 
       if (res.status !== 200) {
+        // Lets the app handle the error (by calling `preventDefault()`), e.g. ask for a missing
+        // authorization and then `retry()` the request. The page stays as it is meanwhile.
+        const handled = !target.dispatchEvent(
+          new CustomEvent("cabinError", {
+            detail: { status: res.status, headers: res.headers, retry },
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        if (handled) {
+          return;
+        }
         throw new Error(`received unexpected status code: ${res.status}`);
       }
 
