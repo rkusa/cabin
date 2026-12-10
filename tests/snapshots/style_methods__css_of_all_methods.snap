@@ -306,6 +306,26 @@ border-inline-end-width: 1.5px;
 ._X {
 border-style: none;
 }
+== border_collapse
+._X {
+border-collapse: collapse;
+}
+== border_separate
+._X {
+border-collapse: separate;
+}
+== border_spacing
+._X {
+border-spacing: 0.5rem 0.5rem;
+}
+== border_spacing_x
+._X {
+border-spacing: 0.5rem 0;
+}
+== border_spacing_y
+._X {
+border-spacing: 0 0.5rem;
+}
 == border_solid
 ._X {
 border-style: solid;
@@ -2060,10 +2080,12 @@ background-clip: text;
 background-color: red;
 background-image: linear-gradient(to top left, red 1.5%, red 1.5%, red 1.5%);
 flex-basis: 0.5rem;
+border-collapse: separate;
 border-color: red;
 border-block-color: red;
 border-inline-color: red;
 border-radius: calc(infinity * 1px);
+border-spacing: 0.5rem 0.5rem;
 border-style: hidden;
 border-width: 0;
 border-block-width: 1.5px;
@@ -2166,10 +2188,12 @@ background-clip: border-box;
 background-color: red;
 background-image: none;
 flex-basis: 0.5rem;
+border-collapse: collapse;
 border-color: red;
 border-block-color: red;
 border-inline-color: red;
 border-radius: 0.5rem;
+border-spacing: 0.5rem 0.5rem;
 border-style: none;
 border-width: 1px;
 border-block-width: 1px;

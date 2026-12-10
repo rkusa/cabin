@@ -976,6 +976,66 @@ pub trait Style: Sized {
         self
     }
 
+    /// Set whether table cells share their borders.
+    /// <https://developer.mozilla.org/en-US/docs/Web/CSS/border-collapse>
+    /// ```css
+    /// border-collapse: collapse;
+    /// ```
+    fn border_collapse(mut self) -> Self {
+        self.style_mut().border_collapse().set("collapse");
+        self
+    }
+
+    /// Set whether table cells share their borders (required for [`Style::border_spacing`] and
+    /// rounded cells).
+    /// <https://developer.mozilla.org/en-US/docs/Web/CSS/border-collapse>
+    /// ```css
+    /// border-collapse: separate;
+    /// ```
+    fn border_separate(mut self) -> Self {
+        self.style_mut().border_collapse().set("separate");
+        self
+    }
+
+    /// Set the distance between the borders of adjacent table cells.
+    /// <https://developer.mozilla.org/en-US/docs/Web/CSS/border-spacing>
+    /// ```css
+    /// border-spacing: {x} {x};
+    /// ```
+    fn border_spacing(mut self, x: impl Into<Length>) -> Self {
+        self.style_mut()
+            .border_spacing()
+            .get_or_insert_default()
+            .set(x.into());
+        self
+    }
+
+    /// Set the horizontal distance between the borders of adjacent table cells.
+    /// <https://developer.mozilla.org/en-US/docs/Web/CSS/border-spacing>
+    /// ```css
+    /// border-spacing: {x} 0;
+    /// ```
+    fn border_spacing_x(mut self, x: impl Into<Length>) -> Self {
+        self.style_mut()
+            .border_spacing()
+            .get_or_insert_default()
+            .set_x(x.into());
+        self
+    }
+
+    /// Set the vertical distance between the borders of adjacent table cells.
+    /// <https://developer.mozilla.org/en-US/docs/Web/CSS/border-spacing>
+    /// ```css
+    /// border-spacing: 0 {y};
+    /// ```
+    fn border_spacing_y(mut self, y: impl Into<Length>) -> Self {
+        self.style_mut()
+            .border_spacing()
+            .get_or_insert_default()
+            .set_y(y.into());
+        self
+    }
+
     /// ```css
     /// border-style: solid;
     /// ```

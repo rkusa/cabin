@@ -123,9 +123,11 @@ properties! {
     #[boxed]
     background_image: Image,
     basis: Length,
+    border_collapse: &'static str,
     border_color: Compact<FourSided<&'static str>>,
     border_inline_color: Compact<Inlined<&'static str>>,
     border_radius: Compact<Corners<Either<Length>>>,
+    border_spacing: Xy<Length>,
     border_style: &'static str,
     border_width: FourSided<Length>,
     // After the `border-style` and `border-width` shorthands, so they don't override these.
@@ -301,6 +303,7 @@ impl fmt::Display for StyleDefinition {
                 Property::background_color(v) => v.fmt_property("background-color", f)?,
                 Property::background_image(v) => v.fmt_property("background-image", f)?,
                 Property::basis(v) => v.fmt_property("flex-basis", f)?,
+                Property::border_collapse(v) => v.fmt_property("border-collapse", f)?,
                 Property::border_color(v) => v.fmt_property("border-color", f)?,
                 Property::border_inline_color(v) => v.fmt_property("border-color", f)?,
                 Property::border_inline_style(v) => v.fmt_property("border-inline-style", f)?,
@@ -308,6 +311,12 @@ impl fmt::Display for StyleDefinition {
                     .to_reversed(self.divide_x_reversed, self.divide_y_reversed)
                     .fmt_property("border-width", f)?,
                 Property::border_radius(v) => v.fmt_property("border-radius", f)?,
+                // A single property with both values (unset ones are zero), not `-x`/`-y` ones
+                Property::border_spacing(Xy { x, y }) => {
+                    let value =
+                        |v: &Option<Length>| v.map_or_else(|| "0".into(), |v| v.to_string());
+                    writeln!(f, "border-spacing: {} {};", value(x), value(y))?
+                }
                 Property::border_style(v) => v.fmt_property("border-style", f)?,
                 Property::border_width(v) => v.fmt_property("border-width", f)?,
                 Property::box_shadow(v) => v.fmt_property("box-shadow", f)?,
