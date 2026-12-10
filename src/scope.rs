@@ -188,6 +188,13 @@ impl Scope {
         self
     }
 
+    /// A scope for rendering a full document without hashes, independent of the current request
+    /// (e.g. an email sent while handling a boundary event, whose scope would render an update:
+    /// `<head>` and `<body>` as `<template>`s). Run the rendering in it with [`Scope::run`].
+    pub fn standalone() -> Self {
+        Self::new(false, true)
+    }
+
     pub fn is_update(&self) -> bool {
         self.is_update
     }
@@ -230,5 +237,37 @@ impl Scope {
                 Ok(t)
             })
             .await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::prelude::*;
+
+    async fn document() -> Result<String, crate::Error> {
+        let (body, styles) = h::body(h::p("content").text_xs())
+            .boxed()
+            .into_any_view()
+            .collect_styles(false)
+            .await;
+        let r = h::html(crate::view![h::head(styles), body])
+            .render(Renderer::new(false, true))
+            .await?;
+        Ok(r.end().html)
+    }
+
+    #[tokio::test]
+    async fn test_standalone_renders_documents_within_updates() {
+        let html = Scope::new(true, false).run(document()).await.unwrap();
+        assert!(html.contains("<template"), "{html}");
+
+        let html = Scope::new(true, false)
+            .run(Scope::standalone().run(document()))
+            .await
+            .unwrap();
+        assert!(!html.contains("<template"), "{html}");
+        assert!(!html.contains("hash="), "{html}");
+        assert!(html.contains("<body><p class=\""), "{html}");
     }
 }
