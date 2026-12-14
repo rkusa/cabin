@@ -499,7 +499,7 @@ impl StyleDefinition {
             visited,
             after,
             before,
-            group_hover,
+            within,
             all_children,
             all_but_last_children,
             max_width,
@@ -577,8 +577,9 @@ impl StyleDefinition {
             write!(out, "{{ ").unwrap();
         }
 
-        if group_hover {
-            write!(out, ".group:hover ").unwrap();
+        if let Some(within) = within {
+            // `:where` keeps the specificity of a single class, so the rule order decides
+            write!(out, ":where({within}) ").unwrap();
         }
         if all_children || all_but_last_children {
             write!(out, ":where(").unwrap();

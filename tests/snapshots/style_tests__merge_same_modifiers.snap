@@ -2,7 +2,7 @@
 source: tests/style_tests.rs
 expression: c.build()
 ---
-._bb55f60_:active {
+._4b2cd97b:active {
 background-color: #3b82f6;
 border-color: #f87171;
 }

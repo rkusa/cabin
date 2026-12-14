@@ -152,17 +152,28 @@ pub trait SubStyle: Style {
         )
     }
 
-    fn when_group_hover<F: for<'a> FnOnce(StyleDelegate<'a>) -> StyleDelegate<'a>>(
+    /// Applies the styles while the element is inside an ancestor matching the given selector,
+    /// e.g. `.when_in(".busy", ...)`.
+    fn when_in<F: for<'a> FnOnce(StyleDelegate<'a>) -> StyleDelegate<'a>>(
         self,
+        selector: &'static str,
         f: F,
     ) -> Self {
         self.substyle(
             StyleModifier {
-                group_hover: true,
+                within: Some(selector),
                 ..Default::default()
             },
             f,
         )
+    }
+
+    /// Applies the styles while an ancestor with the `group` class is hovered.
+    fn when_group_hover<F: for<'a> FnOnce(StyleDelegate<'a>) -> StyleDelegate<'a>>(
+        self,
+        f: F,
+    ) -> Self {
+        self.when_in(".group:hover", f)
     }
 
     fn apply_to_children<F: for<'a> FnOnce(StyleDelegate<'a>) -> StyleDelegate<'a>>(

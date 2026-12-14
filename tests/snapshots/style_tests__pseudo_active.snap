@@ -2,7 +2,7 @@
 source: tests/style_tests.rs
 expression: c.build()
 ---
-._4376efcb {
+._59231fee {
 display: block;
 }
 ._918a3e89:active {

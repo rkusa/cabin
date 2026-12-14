@@ -2,10 +2,10 @@
 source: tests/style_tests.rs
 expression: c.build()
 ---
-._4376efcb {
+._59231fee {
 display: block;
 }
-:where(._20252683 > :not(:last-child)) {
+:where(._262d4dcc > :not(:last-child)) {
 border-color: #000000;
 border-block-end-width: 1px;
 margin-block-end: 0.25rem;

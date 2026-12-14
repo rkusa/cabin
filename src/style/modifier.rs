@@ -12,7 +12,8 @@ pub struct StyleModifier {
     pub visited: bool,
     pub after: bool,
     pub before: bool,
-    pub group_hover: bool,
+    /// A selector of an ancestor the element must be in (see `SubStyle::when_in`).
+    pub within: Option<&'static str>,
     pub all_children: bool,
     pub all_but_last_children: bool,
     pub max_width: Option<u32>,
@@ -36,7 +37,7 @@ impl StyleModifier {
         other.visited = self.visited || other.visited;
         other.after = self.after || other.after;
         other.before = self.before || other.before;
-        other.group_hover = self.group_hover || other.group_hover;
+        other.within = self.within.or(other.within);
         other.all_children = self.all_children || other.all_children;
         other.all_but_last_children = self.all_but_last_children || other.all_but_last_children;
         other.max_width = self.max_width.or(other.max_width);
@@ -57,7 +58,7 @@ impl StyleModifier {
         let variants = [
             self.all_children,
             self.all_but_last_children,
-            self.group_hover,
+            self.within.is_some(),
             self.other_pseudo_element.is_some(),
             self.before,
             self.after,
@@ -99,6 +100,7 @@ impl Ord for StyleModifier {
                     .cmp(&other.max_container_width.map(Reverse)),
             )
             .then(self.variant_rank().cmp(&other.variant_rank()))
+            .then(self.within.cmp(&other.within))
             .then(self.other_pseudo_element.cmp(&other.other_pseudo_element))
     }
 }

@@ -2,14 +2,14 @@
 source: tests/style_tests.rs
 expression: snapshot
 ---
-._1b0160f0 {
+._52f03ed1 {
 display: flex;
 }
-:where(._5074b9be > :not(:last-child)) {
+:where(._f82bf842 > :not(:last-child)) {
 border-color: #000000;
 border-inline-end-width: 1px;
 }
-:where(._32baf718 > :not(:last-child)) {
+:where(._3d3bfeee > :not(:last-child)) {
 border-inline-style: dashed;
 border-inline-start-width: 1px;
 }

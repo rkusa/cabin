@@ -2,18 +2,18 @@
 source: tests/style_tests.rs
 expression: c.build()
 ---
-._ff116a6c:focus {
+._7cd584d_:focus {
 border-color: #f87171;
 }
 ._918a3e89:active {
 background-color: #3b82f6;
 }
-:where(._c569b762:active > :not(:last-child)) {
+:where(._272ac4d7:active > :not(:last-child)) {
 border-inline-end-width: 1px;
 }
-._66c41aaf:active:focus {
+._39ae1c4a:active:focus {
 border-color: #000000;
 }
-:where(._4033f843:active:focus > :not(:last-child)) {
+:where(._24d2f68a:active:focus > :not(:last-child)) {
 border-inline-end-width: 1px;
 }

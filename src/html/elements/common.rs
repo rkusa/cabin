@@ -25,7 +25,7 @@ pub trait Common: WithAttribute {
     }
 
     /// Add the `group` class that can be used in combination with
-    /// [crate::style::Style::group_hover()].
+    /// [crate::style::SubStyle::when_group_hover()].
     fn group(mut self) -> Self::Output<Class> {
         let class = if let Some(existing) = self.get_attribute_mut::<Class>() {
             let existing = std::mem::take(existing);
