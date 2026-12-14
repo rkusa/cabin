@@ -168,6 +168,12 @@ pub trait SubStyle: Style {
         )
     }
 
+    /// Applies the styles while cabin handles an event (cabin.js sets the `cabin-busy` class on
+    /// the root element meanwhile), e.g. to delay the fading of elements it disables meanwhile.
+    fn when_busy<F: for<'a> FnOnce(StyleDelegate<'a>) -> StyleDelegate<'a>>(self, f: F) -> Self {
+        self.when_in(".cabin-busy", f)
+    }
+
     /// Applies the styles while an ancestor with the `group` class is hovered.
     fn when_group_hover<F: for<'a> FnOnce(StyleDelegate<'a>) -> StyleDelegate<'a>>(
         self,

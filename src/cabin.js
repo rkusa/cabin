@@ -6,6 +6,12 @@
 
   /** @type {AbortController | undefined} */
   let refreshAbortController = undefined;
+  /**
+   * Number of events being handled. While there are any, the root element has the `cabin-busy`
+   * class, e.g. to delay styles of elements disabled meanwhile (`.when_busy(...)`).
+   * Not on `<body>`, as page navigations patch its attributes.
+   */
+  let busy = 0;
   /** URL (without hash) of the current page, used to ignore hash-only history changes */
   let currentPath = `${location.pathname}${location.search}`;
 
@@ -469,6 +475,22 @@
               ? e.detail.payload
               : JSON.parse(node.getAttribute(`${attrName}-payload`));
         }
+
+        if (busy++ === 0) {
+          document.documentElement.classList.add("cabin-busy");
+        }
+        // Every request ends by aborting its controller, which dispatches this synchronously with
+        // the patch and the restored states (or in a microtask right after them), so that their
+        // style changes already see the class removed
+        abortController.signal.addEventListener(
+          "abort",
+          () => {
+            if (--busy === 0) {
+              document.documentElement.classList.remove("cabin-busy");
+            }
+          },
+          { once: true },
+        );
 
         if (isSubmitEvent) {
           // disable whole form

@@ -285,8 +285,10 @@ fn when_in_ancestor() {
     let c = StyleCollector::default()
         .when_in(".busy", |s| s.when_disabled(|s| s.w(2)))
         .when_disabled(|s| s.w(1))
-        .when_group_hover(|s| s.w(3));
+        .when_group_hover(|s| s.w(3))
+        .when_busy(|s| s.w(4));
     let css = c.build();
+    assert!(css.contains(":where(.cabin-busy) ._"), "{css}");
     assert!(css.contains(":where(.busy) ._"), "{css}");
     assert!(css.contains(":where(.group:hover) ._"), "{css}");
     // Same specificity as the plain `:disabled` rule, so it must come after it to override it.
